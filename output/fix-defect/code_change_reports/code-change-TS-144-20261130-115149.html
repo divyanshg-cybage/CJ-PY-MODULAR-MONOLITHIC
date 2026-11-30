@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Change Report — TS-144</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>code, .mono { font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }</style>
+</head>
+<body class="bg-light">
+<div class="container py-4">
+  <h1 class="h3">Code Change Report — TS-144 <span class="badge bg-secondary align-middle">P4-Low</span></h1>
+  <p class="text-muted mb-1">2026-11-30 11:51:49 +0530 · Branch <code>bugfix/ts-144-ts-144</code> · Commit <code>b8c0919</code> · PR: raised after code review</p>
+  <p><a href="https://jira-team-1321.atlassian.net/browse/TS-144">TS-144</a> — PATCH /api/v1/tasks/{task_id} cannot clear a task's due date</p>
+
+  <h2 class="h5 mt-4">Root cause</h2>
+  <p><code>None</code> meant "field not sent" at every layer. <code>Task.update_details()</code> only assigned the date <code>if due_date is not None</code>, and <code>UpdateTaskRequest.to_input()</code> ignored Pydantic's <code>model_fields_set</code>, so an explicit <code>"due_date": null</code> was indistinguishable from an omitted key.</p>
+
+  <h2 class="h5 mt-4">Fix (before → after)</h2>
+  <div class="table-responsive"><table class="table table-sm table-bordered bg-white mono">
+    <thead class="table-light"><tr><th>File</th><th>Before</th><th>After</th></tr></thead>
+    <tbody>
+      <tr><td>presentation/api/v1/tasks/serializers.py</td><td>forwarded <code>due_date</code> only</td><td><code>clear_due_date = "due_date" in model_fields_set and due_date is None</code></td></tr>
+      <tr><td>tasks/application/dto/task_dto.py</td><td>no way to express "clear"</td><td><code>clear_due_date: bool = False</code></td></tr>
+      <tr><td>tasks/application/commands/update_task.py</td><td>3 kwargs passed</td><td>also passes <code>clear_due_date</code></td></tr>
+      <tr><td>tasks/domain/entities/task.py</td><td><code>if due_date is not None: self.due_date = due_date</code></td><td>clear sets <code>None</code>; set + clear together raises <code>DomainValidationError</code></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 class="h5 mt-4">Impact</h2>
+  <table class="table table-sm table-bordered bg-white">
+    <thead class="table-light"><tr><th>Caller</th><th>Risk</th><th>Verified safe</th></tr></thead>
+    <tbody>
+      <tr><td>UpdateTaskCommand.execute</td><td><span class="badge bg-success">Low</span></td><td>Yes — tests</td></tr>
+      <tr><td>PATCH /api/v1/tasks/{task_id}</td><td><span class="badge bg-success">Low</span></td><td>Yes — additive, omit/set unchanged</td></tr>
+      <tr><td>Persistence (TaskModel.due_date)</td><td><span class="badge bg-success">Low</span></td><td>Yes — column already nullable</td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="h5 mt-4">Tests added (10, all passed)</h2>
+  <table class="table table-sm table-bordered bg-white mono">
+    <thead class="table-light"><tr><th>Test</th><th>Type</th><th>Result</th></tr></thead>
+    <tbody>
+      <tr><td>test_update_details_clear_due_date_removes_it</td><td>Regression</td><td><span class="badge bg-success">PASS</span></td></tr>
+      <tr><td>test_update_details_without_due_date_keeps_existing</td><td>Happy path</td><td><span class="badge bg-success">PASS</span></td></tr>
+      <tr><td>test_update_details_clear_due_date_when_none_is_noop</td><td>Edge case</td><td><span class="badge bg-success">PASS</span></td></tr>
+      <tr><td>test_update_details_set_and_clear_due_date_rejected</td><td>Edge case</td><td><span class="badge bg-success">PASS</span></td></tr>
+      <tr><td>test_update_task_clear_due_date_persists_none</td><td>Regression</td><td><span class="badge bg-success">PASS</span></td></tr>
+      <tr><td>test_update_task_new_due_date_replaces_old</td><td>Happy path</td><td><span class="badge bg-success">PASS</span></td></tr>
+      <tr><td>test_update_task_request_explicit_null_due_date_clears_it</td><td>Regression</td><td><span class="badge bg-success">PASS</span></td></tr>
+      <tr><td>test_update_task_request_omitted_due_date_does_not_clear</td><td>Happy path</td><td><span class="badge bg-success">PASS</span></td></tr>
+      <tr><td>test_update_task_request_due_date_value_sets_it</td><td>Happy path</td><td><span class="badge bg-success">PASS</span></td></tr>
+      <tr><td>test_update_task_explicit_null_due_date_sends_clear_flag</td><td>Regression</td><td><span class="badge bg-success">PASS</span></td></tr>
+    </tbody>
+  </table>
+
+  <h2 class="h5 mt-4">Execution</h2>
+  <ul>
+    <li>Full suite: 162 tests — 160 passed, 0 failed, 2 skipped (Postgres-only RLS)</li>
+    <li>Coverage: 97% overall (gate ≥ 97%); 100% on changed files</li>
+    <li>ruff: clean · import-linter: 7 kept, 0 broken · bandit: no issues · SonarQube: not configured</li>
+  </ul>
+  <p class="text-muted small">Full detail: code-change-TS-144-20261130-115149.md</p>
+</div>
+</body>
+</html>
