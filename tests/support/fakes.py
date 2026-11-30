@@ -10,6 +10,7 @@ from todo_app.contexts.ai.domain.ports.llm_client import LlmClient, LlmCompletio
 from todo_app.contexts.ai.domain.repositories.suggestion_repository import (
     SuggestionRepository,
 )
+from todo_app.contexts.projects.domain.repositories.project_repository import ProjectRepository
 from todo_app.contexts.tasks.application.ports.user_lookup import UserLookupPort, UserSummary
 from todo_app.contexts.tasks.domain.repositories.task_repository import TaskRepository
 from todo_app.contexts.users.domain.repositories.user_repository import UserRepository
@@ -21,6 +22,8 @@ if TYPE_CHECKING:
     from todo_app.contexts.ai.domain.value_objects.model_identifier import ModelIdentifier
     from todo_app.contexts.ai.domain.value_objects.prompt_text import PromptText
     from todo_app.contexts.ai.domain.value_objects.suggestion_id import SuggestionId
+    from todo_app.contexts.projects.domain.entities.project import Project
+    from todo_app.contexts.projects.domain.value_objects.project_id import ProjectId
     from todo_app.contexts.shared.domain.events.base import DomainEvent
     from todo_app.contexts.shared.domain.value_objects.email import Email
     from todo_app.contexts.tasks.domain.entities.task import OwnerId, Task
@@ -104,6 +107,24 @@ class FakeTaskRepository(TaskRepository):
 
     async def delete(self, task_id: TaskId) -> None:
         self._store.pop(task_id.value, None)
+
+
+class FakeProjectRepository(ProjectRepository):
+    def __init__(self, fail_on_add: Exception | None = None) -> None:
+        self._store: dict[UUID, Project] = {}
+        self._fail_on_add = fail_on_add
+
+    async def add(self, project: Project) -> None:
+        if self._fail_on_add is not None:
+            raise self._fail_on_add
+        self._store[project.id.value] = project
+
+    async def get(self, project_id: ProjectId) -> Project | None:
+        return self._store.get(project_id.value)
+
+    @property
+    def size(self) -> int:
+        return len(self._store)
 
 
 class FakeSuggestionRepository(SuggestionRepository):

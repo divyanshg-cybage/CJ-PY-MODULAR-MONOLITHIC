@@ -13,6 +13,7 @@ from todo_app.presentation.api.errors import register_exception_handlers
 from todo_app.presentation.api.middleware.rate_limit import RateLimitMiddleware
 from todo_app.presentation.api.middleware.tenant_middleware import RequestContextMiddleware
 from todo_app.presentation.api.v1.ai.routers import router as ai_router
+from todo_app.presentation.api.v1.projects.routers import router as projects_router
 from todo_app.presentation.api.v1.tasks.routers import router as tasks_router
 from todo_app.presentation.api.v1.users.routers import router as users_router
 
@@ -79,7 +80,7 @@ class ApiBuilder:
             return {"service": self._settings.otel_service_name, "docs": "/docs"}
 
     def _register_routers(self, app: FastAPI) -> None:
-        for router in (users_router, tasks_router, ai_router):
+        for router in (users_router, tasks_router, ai_router, projects_router):
             app.include_router(router, prefix="/api/v1")
 
     def _mount_documentation(self, app: FastAPI) -> None:

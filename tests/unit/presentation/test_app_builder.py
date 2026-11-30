@@ -58,6 +58,7 @@ def test_create_app_assembles_routes_and_metadata():
     assert "/metrics" in paths
     # the three v1 routers were mounted under /api/v1
     assert any("/api/v1/tasks" in p for p in app.openapi()["paths"])
+    assert "/api/v1/projects" in app.openapi()["paths"]
 
 
 async def test_lifespan_pings_on_enter_and_disposes_on_exit():

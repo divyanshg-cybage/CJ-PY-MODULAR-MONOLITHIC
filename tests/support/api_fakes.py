@@ -74,12 +74,13 @@ def make_container(
     tasks: dict[str, Any] | None = None,
     users: dict[str, Any] | None = None,
     ai: dict[str, Any] | None = None,
+    projects: dict[str, Any] | None = None,
     cache: FakeCache | None = None,
     uow: FakeUow | None = None,
 ) -> SimpleNamespace:
     """Assemble a fake ApplicationContainer exposing only what handlers reach for.
 
-    Each entry in ``tasks``/``users``/``ai`` maps a factory name (e.g.
+    Each entry in ``tasks``/``users``/``ai``/``projects`` maps a factory name (e.g.
     ``create_task_command``) to the object its ``()`` call should return.
     """
     cache = cache if cache is not None else FakeCache()
@@ -90,5 +91,8 @@ def make_container(
         tasks=SimpleNamespace(**{name: _const(obj) for name, obj in (tasks or {}).items()}),
         users=SimpleNamespace(**{name: _const(obj) for name, obj in (users or {}).items()}),
         ai=SimpleNamespace(**{name: _const(obj) for name, obj in (ai or {}).items()}),
+        projects=SimpleNamespace(
+            **{name: _const(obj) for name, obj in (projects or {}).items()}
+        ),
         shared=shared,
     )
