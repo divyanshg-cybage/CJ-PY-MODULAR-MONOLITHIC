@@ -83,12 +83,17 @@ class Task(AggregateRoot):
         title: str | None = None,
         description: str | None = None,
         due_date: date | None = None,
+        clear_due_date: bool = False,
     ) -> None:
+        if clear_due_date and due_date is not None:
+            raise DomainValidationError("Cannot set and clear the due date at the same time")
         if title is not None:
             if not title.strip():
                 raise EmptyTaskTitleError()
             self.title = title.strip()
         if description is not None:
             self.description = description
-        if due_date is not None:
+        if clear_due_date:
+            self.due_date = None
+        elif due_date is not None:
             self.due_date = due_date

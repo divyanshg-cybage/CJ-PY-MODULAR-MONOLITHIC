@@ -59,6 +59,32 @@ def test_update_details():
     assert task.due_date == date(2026, 7, 1)
 
 
+def test_update_details_clear_due_date_removes_it():
+    """TS-144 regression: a due date could not be removed once set."""
+    task = _create(due_date=date(2026, 12, 15))
+    task.update_details(clear_due_date=True)
+    assert task.due_date is None
+
+
+def test_update_details_without_due_date_keeps_existing():
+    task = _create(due_date=date(2026, 12, 15))
+    task.update_details(title="Renamed")
+    assert task.due_date == date(2026, 12, 15)
+
+
+def test_update_details_clear_due_date_when_none_is_noop():
+    task = _create()
+    task.update_details(clear_due_date=True)
+    assert task.due_date is None
+
+
+def test_update_details_set_and_clear_due_date_rejected():
+    task = _create(due_date=date(2026, 12, 15))
+    with pytest.raises(DomainValidationError):
+        task.update_details(due_date=date(2027, 1, 1), clear_due_date=True)
+    assert task.due_date == date(2026, 12, 15)
+
+
 def test_update_blank_title_rejected():
     with pytest.raises(DomainValidationError):
         _create().update_details(title=" ")

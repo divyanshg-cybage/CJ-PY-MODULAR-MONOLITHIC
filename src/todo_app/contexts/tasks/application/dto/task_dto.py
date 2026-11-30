@@ -21,6 +21,8 @@ class UpdateTaskInput:
     title: str | None = None
     description: str | None = None
     due_date: date | None = None
+    # None above means "leave unchanged"; this flag is the only way to remove a due date.
+    clear_due_date: bool = False
 
 
 @dataclass(frozen=True, slots=True)

@@ -21,7 +21,12 @@ class UpdateTaskCommand:
         task = await self._repository.get(TaskId(task_id))
         if task is None:
             raise TaskNotFoundError(task_id)
-        task.update_details(title=data.title, description=data.description, due_date=data.due_date)
+        task.update_details(
+            title=data.title,
+            description=data.description,
+            due_date=data.due_date,
+            clear_due_date=data.clear_due_date,
+        )
         await self._repository.update(task)
         self._logger.info("task.updated", extra={"task_id": str(task_id)})
         return TaskOutput.from_entity(task)

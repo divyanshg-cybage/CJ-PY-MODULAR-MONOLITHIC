@@ -1,3 +1,4 @@
+from datetime import date
 from uuid import uuid4
 
 import pytest
@@ -14,6 +15,7 @@ from todo_app.contexts.tasks.application.dto.task_dto import CreateTaskInput, Up
 from todo_app.contexts.tasks.application.ports.user_lookup import UserSummary
 from todo_app.contexts.tasks.application.queries.get_task import GetTaskQuery
 from todo_app.contexts.tasks.application.queries.list_tasks import ListTasksQuery
+from todo_app.contexts.tasks.domain.value_objects.task_id import TaskId
 
 pytestmark = pytest.mark.asyncio
 
@@ -77,6 +79,28 @@ async def test_update_task(create, repo, tenant_id, owner_id):
     out = await create.execute(tenant_id, CreateTaskInput(owner_id, "Do it"))
     updated = await UpdateTaskCommand(repo).execute(out.id, UpdateTaskInput(title="Renamed"))
     assert updated.title == "Renamed"
+
+
+async def test_update_task_clear_due_date_persists_none(create, repo, tenant_id, owner_id):
+    """TS-144 regression: clearing the due date must reach the stored task."""
+    out = await create.execute(
+        tenant_id, CreateTaskInput(owner_id, "Do it", due_date=date(2026, 12, 15))
+    )
+    updated = await UpdateTaskCommand(repo).execute(out.id, UpdateTaskInput(clear_due_date=True))
+    assert updated.due_date is None
+    stored = await repo.get(TaskId(out.id))
+    assert stored is not None
+    assert stored.due_date is None
+
+
+async def test_update_task_new_due_date_replaces_old(create, repo, tenant_id, owner_id):
+    out = await create.execute(
+        tenant_id, CreateTaskInput(owner_id, "Do it", due_date=date(2026, 12, 15))
+    )
+    updated = await UpdateTaskCommand(repo).execute(
+        out.id, UpdateTaskInput(due_date=date(2027, 1, 1))
+    )
+    assert updated.due_date == date(2027, 1, 1)
 
 
 async def test_update_missing_task_raises(repo):

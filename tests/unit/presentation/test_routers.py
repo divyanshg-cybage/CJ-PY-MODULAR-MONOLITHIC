@@ -128,6 +128,22 @@ async def test_update_task_invalidates_cache():
     assert ("tasks", f"{ctx.tenant_id}:{task_id}") in cache.invalidated
 
 
+async def test_update_task_explicit_null_due_date_sends_clear_flag():
+    """TS-144 regression: the handler passes the clear request on to the use case."""
+    ctx = _ctx()
+    task_id = uuid4()
+    command = FakeCommand(result=_task_output(ctx.tenant_id, due_date=None))
+    container = make_container(tasks={"update_task_command": command}, cache=FakeCache())
+    payload = UpdateTaskRequest.model_validate_json('{"due_date": null}')
+    resp = await task_routers.update_task(
+        task_id, payload, ctx=ctx, container=container, uow=FakeUow()
+    )
+    assert resp.due_date is None
+    (sent_id, sent_input), _ = command.calls[0]
+    assert sent_id == task_id
+    assert sent_input.clear_due_date is True
+
+
 async def test_complete_task_invalidates_cache():
     ctx = _ctx()
     task_id = uuid4()
