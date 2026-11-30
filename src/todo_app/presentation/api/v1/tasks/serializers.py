@@ -31,7 +31,14 @@ class UpdateTaskRequest(BaseModel):
     due_date: date | None = None
 
     def to_input(self) -> UpdateTaskInput:
-        # An explicit `"due_date": null` clears the date; omitting the key leaves it unchanged.
+        """Map the PATCH body to the use-case input, keeping partial-update semantics.
+
+        A key left out of the body maps to ``None`` (field unchanged). An explicit
+        ``"due_date": null`` sets ``clear_due_date`` so the due date is removed (TS-144).
+
+        Returns:
+            The ``UpdateTaskInput`` for ``UpdateTaskCommand``.
+        """
         clear_due_date = "due_date" in self.model_fields_set and self.due_date is None
         return UpdateTaskInput(
             title=self.title,

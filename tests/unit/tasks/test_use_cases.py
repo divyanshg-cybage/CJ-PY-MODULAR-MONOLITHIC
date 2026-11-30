@@ -103,6 +103,17 @@ async def test_update_task_new_due_date_replaces_old(create, repo, tenant_id, ow
     assert updated.due_date == date(2027, 1, 1)
 
 
+async def test_update_task_without_due_date_keeps_stored_date(create, repo, tenant_id, owner_id):
+    out = await create.execute(
+        tenant_id, CreateTaskInput(owner_id, "Do it", due_date=date(2026, 12, 15))
+    )
+    await UpdateTaskCommand(repo).execute(out.id, UpdateTaskInput(title="Renamed"))
+    stored = await repo.get(TaskId(out.id))
+    assert stored is not None
+    assert stored.title == "Renamed"
+    assert stored.due_date == date(2026, 12, 15)
+
+
 async def test_update_missing_task_raises(repo):
     with pytest.raises(EntityNotFoundError):
         await UpdateTaskCommand(repo).execute(uuid4(), UpdateTaskInput(title="x"))
