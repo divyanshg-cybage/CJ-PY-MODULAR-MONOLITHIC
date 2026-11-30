@@ -3,6 +3,7 @@
 from dependency_injector import containers, providers
 
 from todo_app.contexts.ai.container import AiContainer
+from todo_app.contexts.projects.container import ProjectsContainer
 from todo_app.contexts.shared.container import SharedContainer
 from todo_app.contexts.tasks.container import TasksContainer
 from todo_app.contexts.users.container import UsersContainer
@@ -33,6 +34,8 @@ class ApplicationContainer(containers.DeclarativeContainer):
     ai = providers.Container(
         AiContainer, config=config, shared=shared, task_read_port=task_read_port
     )
+
+    projects = providers.Container(ProjectsContainer, config=config, shared=shared)
 
 
 def build_container(settings=None) -> ApplicationContainer:

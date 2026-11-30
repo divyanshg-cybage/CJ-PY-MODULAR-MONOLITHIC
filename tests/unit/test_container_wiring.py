@@ -4,6 +4,7 @@ cross-context bindings (tasks→users, ai→tasks)."""
 from todo_app.contexts.ai.application.commands.generate_task_suggestion import (
     GenerateTaskSuggestionCommand,
 )
+from todo_app.contexts.projects.application.commands.create_project import CreateProjectCommand
 from todo_app.contexts.tasks.application.commands.create_task import CreateTaskCommand
 from todo_app.contexts.users.application.commands.register_user import RegisterUserCommand
 from todo_app.core.di.adapters import TasksTaskReadAdapter, UsersUserLookupAdapter
@@ -16,6 +17,7 @@ def test_all_providers_resolve():
     assert isinstance(c.users.register_user_command(), RegisterUserCommand)
     assert isinstance(c.tasks.create_task_command(), CreateTaskCommand)
     assert isinstance(c.ai.generate_suggestion_command(), GenerateTaskSuggestionCommand)
+    assert isinstance(c.projects.create_project_command(), CreateProjectCommand)
 
     # cross-context adapters
     assert isinstance(c.user_lookup(), UsersUserLookupAdapter)

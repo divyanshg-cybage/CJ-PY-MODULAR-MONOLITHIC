@@ -156,6 +156,13 @@ layers = ["infrastructure", "application", "domain"]
 containers = ["todo_app.contexts.ai"]
 exhaustive = false
 
+[[tool.importlinter.contracts]]
+name = "Projects context layering"
+type = "layers"
+layers = ["infrastructure", "application", "domain"]
+containers = ["todo_app.contexts.projects"]
+exhaustive = false
+
 # --- Bounded-context isolation: contexts must not import each other's internals ---
 [[tool.importlinter.contracts]]
 name = "Bounded contexts are independent"
@@ -164,6 +171,7 @@ modules = [
     "todo_app.contexts.users",
     "todo_app.contexts.tasks",
     "todo_app.contexts.ai",
+    "todo_app.contexts.projects",
 ]
 # No ignores needed: contexts never import each other's internals. The only
 # place that sees two contexts at once is the root composition (core/di), which
@@ -178,6 +186,7 @@ source_modules = [
     "todo_app.contexts.users.domain",
     "todo_app.contexts.tasks.domain",
     "todo_app.contexts.ai.domain",
+    "todo_app.contexts.projects.domain",
 ]
 forbidden_modules = [
     "fastapi",
@@ -196,5 +205,6 @@ forbidden_modules = [
     "todo_app.contexts.users.infrastructure",
     "todo_app.contexts.tasks.infrastructure",
     "todo_app.contexts.ai.infrastructure",
+    "todo_app.contexts.projects.infrastructure",
 ]
 allow_indirect_imports = true
