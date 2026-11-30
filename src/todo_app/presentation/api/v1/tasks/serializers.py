@@ -35,6 +35,7 @@ class UpdateTaskRequest(BaseModel):
 
         A key left out of the body maps to ``None`` (field unchanged). An explicit
         ``"due_date": null`` sets ``clear_due_date`` so the due date is removed (TS-144).
+        An explicit null for ``title`` or ``description`` is treated as omitted.
 
         Returns:
             The ``UpdateTaskInput`` for ``UpdateTaskCommand``.

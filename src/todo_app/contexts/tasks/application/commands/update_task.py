@@ -18,6 +18,21 @@ class UpdateTaskCommand:
         self._logger = logger or get_logger(__name__)
 
     async def execute(self, task_id: UUID, data: UpdateTaskInput) -> TaskOutput:
+        """Apply a partial update to a task and persist it.
+
+        Args:
+            task_id: Id of the task to update.
+            data: Fields to change; a ``None`` field is left unchanged, and
+                ``clear_due_date`` removes the due date (TS-144).
+
+        Returns:
+            The updated task.
+
+        Raises:
+            TaskNotFoundError: If no task has ``task_id``.
+            EmptyTaskTitleError: If ``data.title`` is given but blank.
+            DomainValidationError: If ``data.due_date`` is given with ``clear_due_date``.
+        """
         task = await self._repository.get(TaskId(task_id))
         if task is None:
             raise TaskNotFoundError(task_id)
