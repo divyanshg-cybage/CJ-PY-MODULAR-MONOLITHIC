@@ -65,17 +65,30 @@ Search found two related pages; only their search summaries were used, the pages
 ## Test Execution
 | Metric | Value |
 |---|---|
-| Total Tests (TS-60) | 31 |
-| Passed | 31 |
+| Total Tests (TS-60) | 35 |
+| Passed | 35 |
 | Failed | 0 |
-| Full suite | 181 passed, 2 skipped (pre-existing Postgres-only), 0 failed |
+| Full suite | 185 passed, 2 skipped (pre-existing Postgres-only), 0 failed |
 | Coverage | 97.50% project-wide (gate 97%); new modules 100% |
 | SAST Result | Bandit: no issues; SonarQube not configured |
 | Test Report | `output/feature-dev/unit_test_reports/TS-60/test-summary.md` |
 
+## Review findings addressed (code-review round 1)
+| Finding | Severity | Resolution |
+|---|---|---|
+| F-03 `Project.create` has 5 parameters (STD-001 CQ-01 limit 4) | High | Fixed: removed the unused `project_id` parameter |
+| F-04 `max_length` checked before trimming | Low | Fixed: `StringConstraints(strip_whitespace=True, ...)`; new test for a padded 200-character name |
+| F-05 ORM model lacks the CHECK constraint | Low | Fixed: named `ck_projects_name_not_blank` in both the ORM model and the migration; DB-level test added |
+| F-06 `status` has no CHECK | Low | Fixed: `ck_projects_status CHECK (status IN ('active'))` in both; DB-level test added; `atlas.sum` recomputed |
+| F-01 Event published before commit | Medium | Not implementable in this change: the pattern is shared with the tasks context, and fixing it means a cross-context UoW/outbox change. Proposed as a separate ticket |
+| F-02 Migration and RLS not tested on Postgres | Medium | Not implementable here: no Postgres or Docker on this machine, and the test harness is SQLite-only. Needs a CI job that runs `task atlas:migrate` and the RLS tests |
+| F-07 Response returns more fields than the ticket example | Low | Not implementable: needs a product decision on the API contract |
+
 ## Commits
 ```
 91e99ab feat(TS-60): Backend Development: Create a project
+be3564c docs(TS-60): add feature PR summary report [TS-60]
+(rework) fix(TS-60): address code-review round 1 findings
 ```
 
 ## PR Details

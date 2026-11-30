@@ -1,6 +1,7 @@
+from typing import Annotated
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, StringConstraints
 
 from todo_app.contexts.projects.application.dto.project_dto import (
     CreateProjectInput,
@@ -10,8 +11,12 @@ from todo_app.contexts.projects.domain.entities.project import Project
 
 
 class CreateProjectRequest(BaseModel):
-    # TS-60 AC-03: an empty name fails request validation with 422 before the use case runs.
-    name: str = Field(min_length=1, max_length=Project.MAX_NAME_LENGTH)
+    # TS-60 AC-03: an empty / blank name fails request validation with 422 before the use case
+    # runs. Strip first so the length limit matches the domain, which also trims.
+    name: Annotated[
+        str,
+        StringConstraints(strip_whitespace=True, min_length=1, max_length=Project.MAX_NAME_LENGTH),
+    ]
     description: str = ""
 
     def to_input(self) -> CreateProjectInput:

@@ -11,8 +11,8 @@
 |---|---|---|---|
 | `tests/unit/projects/test_project_entity.py` | 10 | 10 passed | AC-01, AC-03 |
 | `tests/unit/projects/test_use_cases.py` | 3 | 3 passed | AC-01, AC-03, error path |
-| `tests/unit/presentation/test_projects_router.py` | 7 | 7 passed | AC-01, AC-03 |
-| `tests/integration/test_project_repository.py` | 3 | 3 passed | AC-01, error path |
+| `tests/unit/presentation/test_projects_router.py` | 9 | 9 passed | AC-01, AC-03 |
+| `tests/integration/test_project_repository.py` | 5 | 5 passed | AC-01, error path, DB constraints |
 | `tests/integration/test_projects_api.py` | 8 | 8 passed | AC-01, AC-02, AC-03, error path |
 
 Existing tests extended: `tests/unit/test_container_wiring.py` (projects command resolves), `tests/unit/presentation/test_app_builder.py` (`/api/v1/projects` mounted).
@@ -31,8 +31,8 @@ Existing tests extended: `tests/unit/test_container_wiring.py` (projects command
 
 | Metric | Value |
 |---|---|
-| TS-60 tests | 31 passed, 0 failed |
-| Full suite | 181 passed, 2 skipped (pre-existing Postgres-only RLS tests), 0 failed |
+| TS-60 tests | 35 passed, 0 failed (rework round 1: +4) |
+| Full suite | 185 passed, 2 skipped (pre-existing Postgres-only RLS tests), 0 failed |
 | Coverage (whole project, branch) | 97.50% (gate: 97%) — every new `contexts/projects` and `v1/projects` module at 100% |
 | Lint | `ruff check src tests`: all checks passed |
 | Architecture | `lint-imports`: 8 contracts kept, 0 broken (incl. new "Projects context layering") |

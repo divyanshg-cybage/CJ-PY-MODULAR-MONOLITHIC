@@ -51,7 +51,6 @@ class Project(AggregateRoot):
         name: str,
         description: str = "",
         created_by: UUID | None = None,
-        project_id: ProjectId | None = None,
     ) -> Project:
         """
         Create a new active project and record a ProjectCreated event.
@@ -61,7 +60,6 @@ class Project(AggregateRoot):
             name: project name (trimmed; must be non-empty)
             description: free-text description
             created_by: id of the admin creating the project, if known
-            project_id: explicit identity (generated when omitted)
         Returns:
             the new Project in ``active`` status
         Raises:
@@ -70,7 +68,7 @@ class Project(AggregateRoot):
         Story: TS-60
         """
         project = cls(
-            id=project_id or ProjectId.generate(),
+            id=ProjectId.generate(),
             tenant_id=tenant_id,
             name=name,
             description=description,

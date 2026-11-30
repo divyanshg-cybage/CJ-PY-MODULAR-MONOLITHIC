@@ -66,7 +66,12 @@ def test_create_project_request_when_description_omitted_defaults_to_empty():
     assert CreateProjectRequest(name="Ops").to_input().description == ""
 
 
-@pytest.mark.parametrize("name", ["", "x" * (Project.MAX_NAME_LENGTH + 1)])
+def test_create_project_request_when_name_at_max_length_with_padding_is_trimmed_and_accepted():
+    name = "x" * Project.MAX_NAME_LENGTH
+    assert CreateProjectRequest(name=f"  {name}  ").name == name
+
+
+@pytest.mark.parametrize("name", ["", "   ", "x" * (Project.MAX_NAME_LENGTH + 1)])
 def test_create_project_request_when_name_empty_or_too_long_raises_validation_error(name):
     with pytest.raises(ValidationError):
         CreateProjectRequest(name=name)
