@@ -37,6 +37,25 @@ def test_update_task_request_to_input_defaults_to_none():
     assert inp.title is None
     assert inp.description is None
     assert inp.due_date is None
+    assert inp.clear_due_date is False
+
+
+def test_update_task_request_explicit_null_due_date_clears_it():
+    """TS-144 regression: `"due_date": null` in the PATCH body must clear the date."""
+    inp = UpdateTaskRequest.model_validate_json('{"due_date": null}').to_input()
+    assert inp.due_date is None
+    assert inp.clear_due_date is True
+
+
+def test_update_task_request_omitted_due_date_does_not_clear():
+    inp = UpdateTaskRequest.model_validate_json('{"title": "New"}').to_input()
+    assert inp.clear_due_date is False
+
+
+def test_update_task_request_due_date_value_sets_it():
+    inp = UpdateTaskRequest.model_validate_json('{"due_date": "2027-01-01"}').to_input()
+    assert inp.due_date == date(2027, 1, 1)
+    assert inp.clear_due_date is False
 
 
 def test_task_response_from_output():

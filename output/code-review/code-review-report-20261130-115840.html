@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Review Report</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<style>.text-bg-orange{background:#fd7e14;color:#fff} td code{white-space:pre-wrap}</style>
+</head>
+<body>
+<div class="container py-4">
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+<span class="badge fs-5 text-bg-warning">REQUEST CHANGES</span>
+<span class="badge bg-danger">Critical: 0</span> <span class="badge text-bg-orange">High: 2</span> <span class="badge text-bg-warning">Medium: 0</span> <span class="badge bg-secondary">Low: 2</span>
+</div>
+
+<h1 class="mt-4">Code Review Report</h1>
+<p><strong>Story:</strong> TS-144 — PATCH /api/v1/tasks/{task_id} cannot clear a task's due date (Bug, 4 ACs) <strong>Branch:</strong> bugfix/ts-144-ts-144  |  <strong>Base:</strong> origin/master @ d009ddf <strong>Reviewed at:</strong> 2026-11-30 11:58 +0530</p>
+<h2 class="mt-4">Summary</h2>
+<p>A small, correct fix: an explicit <code>"due_date": null</code> now goes from the serializer (<code>model_fields_set</code>) through <code>UpdateTaskInput.clear_due_date</code> into <code>Task.update_details</code>, which clears the date. Layers and contracts are respected and nothing else calls the changed code. 0 Critical, 2 High, 0 Medium, 2 Low. The High findings are AC4's missing handler-level tests and the CS-09 docstring rule (a mandatory P1 under strict mode) on the changed public methods. Verdict: <strong>REQUEST CHANGES</strong>. The fix itself is sound, and all findings are small test and documentation additions. Out of scope: generated reports under <code>output/fix-defect/</code> (4 files) were not reviewed as code.</p>
+<h2 class="mt-4">Diff Statistics</h2>
+<ul><li>Files changed: 12 (8 code/test, 4 generated reports)</li><li>Insertions: 376 | Deletions: 3 (code and tests: 105 insertions, 3 deletions)</li><li>Review scope: tasks context <code>update_details</code> / <code>UpdateTaskInput</code> / <code>UpdateTaskCommand</code> / <code>UpdateTaskRequest.to_input</code>, plus 10 unit tests</li></ul>
+<h2 class="mt-4">Critical Issues</h2>
+<p>None.</p>
+<h2 class="mt-4">Security Issues</h2>
+<p>None.</p>
+<h3 class="mt-4">Security Checklist</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Check</th><th>Status</th><th>Location</th></tr></thead><tbody><tr><td>No hardcoded secrets</td><td><span class="badge bg-success">&#10003; pass</span></td><td>-</td></tr><tr><td>All user inputs validated before use</td><td><span class="badge bg-success">&#10003; pass</span></td><td>serializers.py:35 (Pydantic <code>date \| None</code>); task.py:88 (set and clear together rejected)</td></tr><tr><td>Auth enforced on new endpoints</td><td><span class="badge bg-success">&#10003; pass</span></td><td>No new endpoint; existing PATCH handler and request context unchanged</td></tr><tr><td>No sensitive data in logs</td><td><span class="badge bg-success">&#10003; pass</span></td><td>update_task.py: only the existing <code>task_id</code> log line</td></tr><tr><td>No known-vulnerable deps added</td><td><span class="badge bg-success">&#10003; pass</span></td><td>No dependency changes</td></tr></tbody></table></div>
+<h2 class="mt-4">Architecture Issues</h2>
+<p>None.</p>
+<h2 class="mt-4">Resilience &amp; Performance Issues</h2>
+<p>None.</p>
+<h3 class="mt-4">External Calls Audit</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Location</th><th>Call Type</th><th>Timeout</th><th>Retry</th><th>Fallback</th></tr></thead><tbody><tr><td><span class="badge bg-danger-subtle text-danger-emphasis">missing</span></td><td>None added</td><td><span class="badge bg-danger-subtle text-danger-emphasis">missing</span></td><td><span class="badge bg-danger-subtle text-danger-emphasis">missing</span></td><td><span class="badge bg-danger-subtle text-danger-emphasis">missing</span></td></tr></tbody></table></div>
+<h2 class="mt-4">Documentation Gaps</h2>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Severity</th><th>Location</th><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td><span class="badge text-bg-orange">High</span></td><td>src/todo_app/contexts/tasks/domain/entities/task.py:80</td><td>The public <code>update_details</code> gained <code>clear_due_date</code> and a new <code>DomainValidationError</code>, but has no docstring. This violates CS-09 (STD-008, P1: every public method MUST document its parameters and raised errors); <code>UpdateTaskRequest.to_input</code> (serializers.py:33) has the same gap. Elevated from Low by the strict standard rule</td><td>Add docstrings to both methods (None = unchanged, <code>clear_due_date</code>, raises <code>DomainValidationError</code>; omitted vs null)</td></tr></tbody></table></div>
+<h3 class="mt-4">Missing Docstrings</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>File</th><th>Symbol</th><th>Type</th><th>Public</th></tr></thead><tbody><tr><td>src/todo_app/contexts/tasks/domain/entities/task.py</td><td><code>Task.update_details</code></td><td>method</td><td>yes</td></tr><tr><td>src/todo_app/presentation/api/v1/tasks/serializers.py</td><td><code>UpdateTaskRequest.to_input</code></td><td>method</td><td>yes (inline comment only)</td></tr></tbody></table></div>
+<h2 class="mt-4">Testing &amp; Type Safety</h2>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Severity</th><th>Location</th><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td><span class="badge text-bg-orange">High</span></td><td>tests/unit/presentation/test_routers.py:131</td><td>AC4 asks for handler-level tests of all three cases; only explicit null is covered at handler level (STD-005). Elevated from Medium: an unmet part of an AC, and when unsure pick the higher</td><td>Add router tests for the omitted key and a valid date</td></tr><tr><td><span class="badge bg-secondary">Low</span></td><td>tests/unit/presentation/test_routers.py:141</td><td><code>assert resp.due_date is None</code> always passes because the fake returns <code>due_date=None</code> (line 135)</td><td>Drop it or label it as a response-mapping check</td></tr><tr><td><span class="badge bg-secondary">Low</span></td><td>tests/unit/tasks/test_use_cases.py:96</td><td>AC2 (omitted key keeps the date) is not tested at use-case level</td><td>Add an <code>UpdateTaskInput(title="x")</code> test and assert the stored date is unchanged</td></tr></tbody></table></div>
+<h3 class="mt-4">Coverage Gaps</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Location</th><th>Code Path</th><th>Test Needed</th><th>Priority</th></tr></thead><tbody><tr><td>presentation/api/v1/tasks/routers.py <code>update_task</code></td><td>omitted key / valid date through the handler</td><td>router tests (see High finding)</td><td><span class="badge text-bg-orange">High</span></td></tr><tr><td>application/commands/update_task.py</td><td>key omitted, existing date kept</td><td>use-case test</td><td><span class="badge bg-secondary">Low</span></td></tr><tr><td>infrastructure (TaskMapper.apply → DB)</td><td>cleared date stored as NULL</td><td>optional integration test (mapper assigns unconditionally, task_mapper.py:38)</td><td><span class="badge bg-secondary">Low</span></td></tr><tr><td>serializers.py:35</td><td><code>{"due_date": null, "title": "x"}</code></td><td>combined clear + rename</td><td><span class="badge bg-secondary">Low</span></td></tr></tbody></table></div>
+<h3 class="mt-4">AC Coverage</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>AC</th><th>Criterion</th><th>Test Exists</th><th>Status</th></tr></thead><tbody><tr><td>AC1</td><td><code>{"due_date": null}</code> clears the date</td><td>test_task_entity <code>..._clear_due_date_removes_it</code>; test_use_cases <code>..._clear_due_date_persists_none</code>; test_serializers <code>..._explicit_null_due_date_clears_it</code>; test_routers <code>..._explicit_null_due_date_sends_clear_flag</code></td><td>Met</td></tr><tr><td>AC2</td><td>Omitted key leaves the date unchanged</td><td>test_task_entity <code>..._without_due_date_keeps_existing</code>; test_serializers <code>..._omitted_due_date_does_not_clear</code></td><td>Met</td></tr><tr><td>AC3</td><td>Valid date updates it</td><td>test_use_cases <code>..._new_due_date_replaces_old</code>; test_serializers <code>..._due_date_value_sets_it</code>; existing <code>test_update_details</code></td><td>Met</td></tr><tr><td>AC4</td><td>Domain/use-case and handler tests cover all three</td><td>domain 3/3, use case 2/3, handler 1/3</td><td>Partial</td></tr></tbody></table></div>
+<h2 class="mt-4">Positive Patterns</h2>
+<ol><li>src/todo_app/presentation/api/v1/tasks/serializers.py:35 uses <code>model_fields_set</code> to tell an omitted key from an explicit null, and keeps that HTTP concern in the presentation layer.</li><li>src/todo_app/contexts/tasks/domain/entities/task.py:88 has the aggregate reject the contradictory set-and-clear input; test_task_entity.py checks that the state is unchanged after rejection.</li><li>tests/unit/tasks/test_use_cases.py:84 re-reads the task from the repository fake, not just the returned DTO, which proves the cleared date is persisted.</li></ol>
+<h2 class="mt-4">Verdict</h2>
+<p><strong>Decision:</strong> REQUEST CHANGES</p>
+<p>Rule applied: Step 4 verdict rule, "High" branch. No Critical findings and 2 High, so REQUEST CHANGES. Under the strict standards mode, a High violation of a primary standard (STD-005, STD-008) can never end in an approving verdict.</p>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Severity</th><th>Count</th></tr></thead><tbody><tr><td><span class="badge bg-danger">Critical</span></td><td>0</td></tr><tr><td><span class="badge text-bg-orange">High</span></td><td>2</td></tr><tr><td><span class="badge text-bg-warning">Medium</span></td><td>0</td></tr><tr><td><span class="badge bg-secondary">Low</span></td><td>2</td></tr><tr><td><strong>Total</strong></td><td>4</td></tr></tbody></table></div>
+<p><strong>Blocking Issues:</strong></p>
+<ul><li>tests/unit/presentation/test_routers.py:131 - AC4 handler-level tests missing for the omitted key and a valid date</li><li>src/todo_app/contexts/tasks/domain/entities/task.py:80 - changed public method has no docstring (CS-09 P1); same for serializers.py:33 <code>to_input</code></li></ul>
+</div>
+</body>
+</html>

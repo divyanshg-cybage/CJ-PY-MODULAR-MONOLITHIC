@@ -1,0 +1,13 @@
+{
+  "key": "TS-144",
+  "acs": [
+    {"id": "AC-01", "criterion": "PATCH with {\"due_date\": null} clears the due date (200, response due_date null)", "status": "implemented", "notes": "serializers.py to_input sets clear_due_date from model_fields_set; task.py:101-112 clears; tests at entity/use-case/serializer/router"},
+    {"id": "AC-02", "criterion": "PATCH without a due_date key leaves the existing due date unchanged", "status": "implemented", "notes": "task.py elif branch; test_routers.py:145, test_use_cases.py:106"},
+    {"id": "AC-03", "criterion": "PATCH with a valid date still updates it", "status": "implemented", "notes": "task.py elif due_date is not None; test_routers.py:157, test_use_cases.py:96"},
+    {"id": "AC-04", "criterion": "Unit tests at domain/use-case level and an HTTP-level router test cover all three cases", "status": "implemented", "notes": "13 TS-144 tests; all three cases at entity, use-case, serializer and handler level"}
+  ],
+  "findings": [
+    {"severity": "Medium", "file": "output/fix-defect/unit_test_reports/TS-144/junit.xml", "line": 1, "base": false, "dimension": "Security", "issue": "A generated pytest JUnit report is committed in the source PR. It discloses the workstation hostname (hostname=\"GVC1AC20\") and absolute local paths (E:/vsc/test-repos/...), and it is not needed by the fix. The defect-fix Method staged the whole report folder.", "recommendation": "Remove junit.xml from the PR (git rm --cached) and keep machine-generated test output out of source PRs (e.g. add output/fix-defect/unit_test_reports/**/junit.xml to .gitignore).", "sonar": false},
+    {"severity": "Low", "file": "output/fix-defect/code_change_reports/code-change-TS-144-20261130-115149.html", "line": null, "base": false, "dimension": "Architecture", "issue": "Generated AIDLC reports (code-change MD + HTML, test summary) are committed in the source PR: +270 lines that the story does not need. master has no output/ directory, so this sets a new convention by accident.", "recommendation": "Decide team-wide whether AIDLC reports belong in the repo. If not, drop them from this PR and push them to a report branch (as the pr-review Method does with pr-review/TS-144).", "sonar": false}
+  ]
+}

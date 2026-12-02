@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PR Review Report — TS-60</title>
+<style>
+  :root { --fg:#1f2328; --muted:#59636e; --bg:#ffffff; --line:#d1d9e0; --panel:#f6f8fa;
+          --red:#b42318; --orange:#c4320a; --amber:#b54708; --grey:#475467; --green:#067647; --teal:#0e7090; }
+  @media (prefers-color-scheme: dark) {
+    :root { --fg:#e6edf3; --muted:#9198a1; --bg:#0d1117; --line:#30363d; --panel:#161b22; }
+  }
+  body { margin:0; background:var(--bg); color:var(--fg);
+         font:15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:1100px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.6rem; margin:0 0 8px; } h2 { margin-top:2rem; border-bottom:1px solid var(--line); padding-bottom:4px; }
+  code { background:var(--panel); padding:1px 4px; border-radius:4px; font-size:.9em; }
+  pre { background:var(--panel); padding:12px; overflow-x:auto; border-radius:6px; }
+  .table-wrap { overflow-x:auto; } table { border-collapse:collapse; width:100%; margin:8px 0; }
+  th, td { border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  th { background:var(--panel); }
+  td.pass { color:var(--green); font-weight:600; } td.fail { color:var(--red); font-weight:600; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:999px; color:#fff; font-size:.8rem; font-weight:600; }
+  .sev-blocking { background:var(--red); } .sev-high { background:var(--orange); }
+  .sev-medium { background:var(--amber); } .sev-low { background:var(--grey); }
+  .verdict { display:inline-block; padding:6px 14px; border-radius:6px; color:#fff; font-weight:700; margin:8px 0 16px; }
+  .v-block { background:var(--red); } .v-changes { background:var(--orange); }
+  .v-suggest { background:var(--amber); } .v-approved { background:var(--green); } .v-unknown { background:var(--grey); }
+  .positive { border-left:4px solid var(--teal); background:var(--panel); padding:4px 16px; border-radius:4px; }
+  hr { border:0; border-top:1px solid var(--line); margin:24px 0; }
+</style>
+</head>
+<body>
+<main>
+<div class="verdict v-suggest">Verdict: APPROVED WITH SUGGESTIONS</div>
+<h1>PR Review Report — TS-60</h1>
+<p><strong>Review Date:</strong> 2026-11-30 <strong>Reviewer:</strong> Claude Opus 5.5 (AI PR Review Agent) <strong>Languages:</strong> Python (src/todo_app, tests), SQL (migrations/), TOML (pyproject.toml), Markdown/HTML (output/feature-dev reports)</p>
+<h2>Summary</h2>
+<div class="table-wrap"><table>
+<tr><th>Field</th><th>Value</th></tr>
+<tr><td><strong>Provider</strong></td><td>GitHub (github.com)</td></tr>
+<tr><td><strong>PR/MR Title</strong></td><td>Feature/ts 60 ts 60</td></tr>
+<tr><td><strong>Author</strong></td><td>divyanshg-cybage</td></tr>
+<tr><td><strong>Branch</strong></td><td>feature/ts-60-ts-60 → master</td></tr>
+<tr><td><strong>Head Commit</strong></td><td>0476f38</td></tr>
+<tr><td><strong>Files Changed</strong></td><td>49</td></tr>
+<tr><td><strong>Additions</strong></td><td>+1182</td></tr>
+<tr><td><strong>Deletions</strong></td><td>-4</td></tr>
+<tr><td><strong>Jira Story</strong></td><td>TS-60 — https://jira-team-1321.atlassian.net/browse/TS-60</td></tr>
+<tr><td><strong>PR/MR URL</strong></td><td>https://github.com/divyanshg-cybage/CJ-PY-MODULAR-MONOLITHIC/pull/1</td></tr>
+<tr><td><strong>Confluence Context</strong></td><td>PRD — Team/Project Task Organization (TS-41); CJ-PY-MODULAR-MONOLITHIC HLD (search summaries only)</td></tr>
+<tr><td><strong>SAST</strong></td><td>not configured (no sonar.url / sonar.space)</td></tr>
+<tr><td><strong>Project Context</strong></td><td>skipped (reused from this session's feature-dev and code-review)</td></tr>
+</table></div>
+<h2>Jira Story Context</h2>
+<ul>
+<li><strong>Summary:</strong> Backend Development: Create a project (Subtask of TS-48)</li>
+<li><strong>Expected Behaviour:</strong> <code>POST /api/v1/projects</code> lets a company admin create an active project with a name and description; non-admins and invalid input are rejected without persisting anything.</li>
+<li><strong>Acceptance Criteria:</strong> 4 ACs (source: description; the error-path bullet is tracked as AC-04)</li>
+</ul>
+<h2>AC Alignment Matrix</h2>
+<div class="table-wrap"><table>
+<tr><th>AC</th><th>Criterion</th><th>Status</th><th>Notes</th></tr>
+<tr><td>AC-01</td><td>Admin submits name+description -&gt; project created, status active, 201</td><td class="pass">✅ Implemented</td><td>src/todo_app/presentation/api/v1/projects/routers.py:16-38; test_post_when_admin_returns201_with_active_project</td></tr>
+<tr><td>AC-02</td><td>Non-admin request -&gt; 403, no project created</td><td class="pass">✅ Implemented</td><td>routers.py:19 <code>require_role(ADMIN_ROLE)</code>; test_post_when_not_admin_returns403_and_creates_nothing</td></tr>
+<tr><td>AC-03</td><td>Empty name -&gt; 422, no project created</td><td class="pass">✅ Implemented</td><td>serializers.py:18, project.py:38; test_post_when_name_empty_or_missing_returns422_and_creates_nothing</td></tr>
+<tr><td>AC-04</td><td>DB failure during insert -&gt; 5xx without partial record</td><td class="pass">✅ Implemented</td><td>sqlalchemy_project_repository.py:16-19 + Database.session rollback; test_post_when_db_fails_during_insert_returns5xx_without_partial_record</td></tr>
+</table></div>
+<h2>Files Changed</h2>
+<ol>
+<li>migrations/policies/projects_rls.sql</li>
+<li>migrations/versions/20261130000000_projects.sql</li>
+<li>migrations/versions/atlas.sum</li>
+<li>output/feature-dev/pr_reports/PR-TS-60.html</li>
+<li>output/feature-dev/pr_reports/PR-TS-60.md</li>
+<li>output/feature-dev/unit_test_reports/TS-60/test-summary.md</li>
+<li>pyproject.toml</li>
+<li>src/todo_app/contexts/projects/__init__.py</li>
+<li>src/todo_app/contexts/projects/application/__init__.py</li>
+<li>src/todo_app/contexts/projects/application/commands/__init__.py</li>
+<li>src/todo_app/contexts/projects/application/commands/create_project.py</li>
+<li>src/todo_app/contexts/projects/application/dto/__init__.py</li>
+<li>src/todo_app/contexts/projects/application/dto/project_dto.py</li>
+<li>src/todo_app/contexts/projects/container.py</li>
+<li>src/todo_app/contexts/projects/domain/__init__.py</li>
+<li>src/todo_app/contexts/projects/domain/entities/__init__.py</li>
+<li>src/todo_app/contexts/projects/domain/entities/project.py</li>
+<li>src/todo_app/contexts/projects/domain/events/__init__.py</li>
+<li>src/todo_app/contexts/projects/domain/events/project_events.py</li>
+<li>src/todo_app/contexts/projects/domain/exceptions.py</li>
+<li>src/todo_app/contexts/projects/domain/repositories/__init__.py</li>
+<li>src/todo_app/contexts/projects/domain/repositories/project_repository.py</li>
+<li>src/todo_app/contexts/projects/domain/value_objects/__init__.py</li>
+<li>src/todo_app/contexts/projects/domain/value_objects/project_id.py</li>
+<li>src/todo_app/contexts/projects/domain/value_objects/project_status.py</li>
+<li>src/todo_app/contexts/projects/infrastructure/__init__.py</li>
+<li>src/todo_app/contexts/projects/infrastructure/db/__init__.py</li>
+<li>src/todo_app/contexts/projects/infrastructure/db/models/__init__.py</li>
+<li>src/todo_app/contexts/projects/infrastructure/db/models/project_model.py</li>
+<li>src/todo_app/contexts/projects/infrastructure/db/repositories/__init__.py</li>
+<li>src/todo_app/contexts/projects/infrastructure/db/repositories/sqlalchemy_project_repository.py</li>
+<li>src/todo_app/contexts/projects/infrastructure/mappers/__init__.py</li>
+<li>src/todo_app/contexts/projects/infrastructure/mappers/project_mapper.py</li>
+<li>src/todo_app/contexts/shared/infrastructure/db/registry.py</li>
+<li>src/todo_app/core/di/container.py</li>
+<li>src/todo_app/presentation/api/app.py</li>
+<li>src/todo_app/presentation/api/v1/projects/__init__.py</li>
+<li>src/todo_app/presentation/api/v1/projects/routers.py</li>
+<li>src/todo_app/presentation/api/v1/projects/serializers.py</li>
+<li>tests/integration/test_project_repository.py</li>
+<li>tests/integration/test_projects_api.py</li>
+<li>tests/support/api_fakes.py</li>
+<li>tests/support/fakes.py</li>
+<li>tests/unit/presentation/test_app_builder.py</li>
+<li>tests/unit/presentation/test_projects_router.py</li>
+<li>tests/unit/projects/__init__.py</li>
+<li>tests/unit/projects/test_project_entity.py</li>
+<li>tests/unit/projects/test_use_cases.py</li>
+<li>tests/unit/test_container_wiring.py</li>
+</ol>
+<p>All files reviewed in full. The diff is over 500 lines, so the large-diff order applied: auth and logic first, then the migration and config, then tests and docs. About 160 lines are generated reports (items under output/feature-dev), which were read but not reviewed as code.</p>
+<h2>Findings</h2>
+<div class="table-wrap"><table>
+<tr><th>Severity</th><th>File:Line</th><th>Dimension</th><th>Issue</th><th>Recommendation</th></tr>
+<tr><td><span class="badge sev-medium">Medium</span></td><td>README.md:4</td><td>Documentation</td><td>README and docs/architecture/overview.md:23 list the bounded contexts as users, tasks, ai, shared; the new projects context and POST /api/v1/projects are not documented</td><td>Add <code>projects</code> to README.md:4 and docs/architecture/overview.md (and bounded-contexts.md), with a line on the endpoint</td></tr>
+<tr><td><span class="badge sev-medium">Medium</span></td><td>migrations/versions/20261130000000_projects.sql:7</td><td>Testing</td><td>Migration SQL, CHECK constraints and the projects RLS policy are never executed by tests (SQLite metadata.create_all harness); carried over from code review F-02</td><td>Postgres CI job running <code>task atlas:migrate</code> + extend the RLS isolation test to projects</td></tr>
+<tr><td><span class="badge sev-medium">Medium</span></td><td>src/todo_app/contexts/projects/application/commands/create_project.py:57</td><td>Resilience</td><td>ProjectCreated is published (and project.created logged) inside the UoW before Database.session commits; a commit-time failure returns 5xx but the event was already dispatched. Same pattern pre-exists in tasks create_task.py:43 (carried over from code review F-01)</td><td>Publish domain events after the UoW commits (or outbox) - cross-context follow-up ticket</td></tr>
+<tr><td><span class="badge sev-low">Low</span></td><td>README.md</td><td>Documentation</td><td>PR #1 title 'Feature/ts 60 ts 60' is the auto-generated branch name and the PR description is empty, so it does not reference Jira TS-60 or summarise the change</td><td>Retitle to 'feat(TS-60): Backend Development: Create a project' and paste output/feature-dev/pr_reports/PR-TS-60.md as the description</td></tr>
+<tr><td><span class="badge sev-low">Low</span></td><td>migrations/versions/20261130000000_projects.sql:18</td><td>Correctness</td><td>Postgres trim() strips only spaces, while Pydantic and the domain strip all whitespace; the DB backstop is weaker than the app checks (code review F-08)</td><td>Optional: use a regex non-whitespace CHECK on name instead of trim()</td></tr>
+<tr><td><span class="badge sev-low">Low</span></td><td>output/feature-dev/pr_reports/PR-TS-60.md</td><td>Architecture</td><td>Generated agent reports (output/feature-dev/pr_reports/<em>, unit_test_reports/</em>) are committed in the product repository as part of the feature PR</td><td>Decide whether agent reports belong in the repo; if not, drop them from the PR and gitignore output/</td></tr>
+<tr><td><span class="badge sev-low">Low</span></td><td>src/todo_app/presentation/api/v1/projects/serializers.py:28</td><td>Documentation</td><td>Response also returns tenant_id and description; the ticket example shows {id, name, status} (code review F-07)</td><td>Confirm the contract with the story owner or document the extra fields</td></tr>
+</table></div>
+<h2>Positive Patterns</h2>
+<div class="positive">
+<ol>
+<li>Validation is layered: the API edge (src/todo_app/presentation/api/v1/projects/serializers.py:18), the domain (src/todo_app/contexts/projects/domain/entities/project.py:38) and named database CHECK constraints (migrations/versions/20261130000000_projects.sql:18) each reject an empty name on their own.</li>
+<li>The error path is tested honestly: tests/integration/test_projects_api.py lets the real insert and flush run before it injects the DB failure, then asserts the real 5xx and that zero rows exist.</li>
+<li>The code-review loop was closed properly: the round-1 High finding (5 parameters, STD-001) was fixed at the cause in commit 0476f38 (src/todo_app/contexts/projects/domain/entities/project.py:47).</li>
+</ol>
+</div>
+<h2>PR Checklist</h2>
+<div class="table-wrap"><table>
+<tr><th>Check</th><th>Status</th></tr>
+<tr><td>Fix / feature correctly addresses Jira story</td><td class="pass">✅</td></tr>
+<tr><td>All Acceptance Criteria implemented</td><td class="pass">✅</td></tr>
+<tr><td>Unit tests added — happy + regression + edge</td><td class="pass">✅</td></tr>
+<tr><td>Regression test explicitly proves bug is gone (for defects)</td><td>N/A</td></tr>
+<tr><td>No security concerns found</td><td class="pass">✅</td></tr>
+<tr><td>No null safety risks</td><td class="pass">✅</td></tr>
+<tr><td>External calls have timeouts</td><td>N/A</td></tr>
+<tr><td>Doc comments (PEP 257 docstrings) on new public methods</td><td class="pass">✅</td></tr>
+<tr><td>No unrelated changes included</td><td class="fail">❌</td></tr>
+<tr><td>PR/MR description references Jira story</td><td class="fail">❌</td></tr>
+</table></div>
+<h2>Verdict</h2>
+<div class="table-wrap"><table>
+<tr><th>Severity</th><th>Count</th></tr>
+<tr><td><span class="badge sev-blocking">Blocking</span></td><td>0</td></tr>
+<tr><td><span class="badge sev-high">High</span></td><td>0</td></tr>
+<tr><td><span class="badge sev-medium">Medium</span></td><td>3</td></tr>
+<tr><td><span class="badge sev-low">Low</span></td><td>4</td></tr>
+<tr><td><strong>Total</strong></td><td>7</td></tr>
+</table></div>
+<p><strong>Decision:</strong> ⚠️ APPROVED WITH SUGGESTIONS</p>
+<p><strong>Rule Applied:</strong> V3 — only Medium/Low findings (3 Medium, 4 Low)</p>
+<p><strong>Summary:</strong> The PR implements all four acceptance criteria with tests that would fail if the behaviour broke, and its head commit is the one the code review approved in round 2. The suggestions are to document the new context, follow up on publishing events after commit and on Postgres migration tests, decide whether agent reports belong in the repository, and retitle the PR and fill in its description with the Jira key. It is safe to merge after the title and description are fixed.</p>
+<p><strong>Blocking Issues:</strong> None</p>
+<p><em>Generated by Claude Opus 5.5 — AI PR Review Agent</em></p>
+</main>
+</body>
+</html>

@@ -83,12 +83,30 @@ class Task(AggregateRoot):
         title: str | None = None,
         description: str | None = None,
         due_date: date | None = None,
+        clear_due_date: bool = False,
     ) -> None:
+        """Apply a partial update; a ``None`` argument leaves that field unchanged.
+
+        Args:
+            title: New title, stripped of surrounding whitespace; ``None`` keeps the current one.
+            description: New description; ``None`` keeps the current one.
+            due_date: New due date; ``None`` keeps the current one (use ``clear_due_date``
+                to remove it).
+            clear_due_date: When ``True``, removes the due date (TS-144).
+
+        Raises:
+            EmptyTaskTitleError: If ``title`` is given but blank.
+            DomainValidationError: If ``due_date`` is given together with ``clear_due_date``.
+        """
+        if clear_due_date and due_date is not None:
+            raise DomainValidationError("Cannot set and clear the due date at the same time")
         if title is not None:
             if not title.strip():
                 raise EmptyTaskTitleError()
             self.title = title.strip()
         if description is not None:
             self.description = description
-        if due_date is not None:
+        if clear_due_date:
+            self.due_date = None
+        elif due_date is not None:
             self.due_date = due_date

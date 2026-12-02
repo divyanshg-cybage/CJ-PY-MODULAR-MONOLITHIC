@@ -1,0 +1,32 @@
+{
+ "findings": [
+  {
+   "severity": "Medium",
+   "location": "src/todo_app/contexts/projects/application/commands/create_project.py:57",
+   "domain": "Resilience",
+   "problem": "ProjectCreated is published (and 'project.created' logged) inside the UoW before Database.session commits (session.py:39); if the commit fails the client gets 5xx but the event has already been dispatched. Same pattern pre-exists in tasks create_task.py:43.",
+   "fix": "Publish events after the UoW commits (e.g. collect events and publish after `uow.begin()` exits, or an outbox). Apply to tasks too. See also: tests/integration/test_projects_api.py (no commit-time failure test)."
+  },
+  {
+   "severity": "Medium",
+   "location": "migrations/versions/20261130000000_projects.sql:7",
+   "domain": "Testing",
+   "problem": "Migration SQL, CHECK constraint, gen_random_uuid() default and the projects RLS policy are never executed by tests: the test schema comes from metadata.create_all on SQLite (tests/support/containers.py:26).",
+   "fix": "Apply the Atlas migrations in a Postgres test/CI job (`task atlas:migrate`) and add projects to the RLS isolation test (insert under SET LOCAL app.tenant_id; other tenant cannot read it)."
+  },
+  {
+   "severity": "Low",
+   "location": "src/todo_app/presentation/api/v1/projects/serializers.py:28",
+   "domain": "Documentation",
+   "problem": "Response adds tenant_id and description beyond the ticket example ({id, name, status}); harmless superset but differs from the documented contract.",
+   "fix": "Confirm the contract with the story owner, or document the extra fields in the API docs."
+  },
+  {
+   "severity": "Low",
+   "location": "migrations/versions/20261130000000_projects.sql:18",
+   "domain": "Architecture",
+   "problem": "Postgres trim() removes only spaces, while the domain and Pydantic strip all whitespace; a tab/newline-only name would pass the DB CHECK if it ever bypassed the app layers.",
+   "fix": "Optional: use CHECK (\"name\" ~ '\\S') in the migration; app-level validation already rejects it."
+  }
+ ]
+}

@@ -5,6 +5,7 @@ supplied explicitly here so the transport logic (use-case call, UoW scope, cache
 invalidation, serialization) is exercised in the unit tier.
 """
 
+from datetime import date
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -126,6 +127,43 @@ async def test_update_task_invalidates_cache():
     )
     assert resp.title == "New"
     assert ("tasks", f"{ctx.tenant_id}:{task_id}") in cache.invalidated
+
+
+async def test_update_task_explicit_null_due_date_sends_clear_flag():
+    """TS-144 regression: the handler passes the clear request on to the use case."""
+    ctx = _ctx()
+    task_id = uuid4()
+    command = FakeCommand(result=_task_output(ctx.tenant_id, due_date=None))
+    container = make_container(tasks={"update_task_command": command}, cache=FakeCache())
+    payload = UpdateTaskRequest.model_validate_json('{"due_date": null}')
+    await task_routers.update_task(task_id, payload, ctx=ctx, container=container, uow=FakeUow())
+    (sent_id, sent_input), _ = command.calls[0]
+    assert sent_id == task_id
+    assert sent_input.clear_due_date is True
+
+
+async def test_update_task_omitted_due_date_sends_no_change():
+    ctx = _ctx()
+    task_id = uuid4()
+    command = FakeCommand(result=_task_output(ctx.tenant_id, title="x"))
+    container = make_container(tasks={"update_task_command": command}, cache=FakeCache())
+    payload = UpdateTaskRequest.model_validate_json('{"title": "x"}')
+    await task_routers.update_task(task_id, payload, ctx=ctx, container=container, uow=FakeUow())
+    (_, sent_input), _ = command.calls[0]
+    assert sent_input.due_date is None
+    assert sent_input.clear_due_date is False
+
+
+async def test_update_task_due_date_value_is_sent():
+    ctx = _ctx()
+    task_id = uuid4()
+    command = FakeCommand(result=_task_output(ctx.tenant_id))
+    container = make_container(tasks={"update_task_command": command}, cache=FakeCache())
+    payload = UpdateTaskRequest.model_validate_json('{"due_date": "2027-01-01"}')
+    await task_routers.update_task(task_id, payload, ctx=ctx, container=container, uow=FakeUow())
+    (_, sent_input), _ = command.calls[0]
+    assert sent_input.due_date == date(2027, 1, 1)
+    assert sent_input.clear_due_date is False
 
 
 async def test_complete_task_invalidates_cache():

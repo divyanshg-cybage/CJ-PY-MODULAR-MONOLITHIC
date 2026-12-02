@@ -1,0 +1,53 @@
+{
+ "findings": [
+  {
+   "severity": "Medium",
+   "location": "src/todo_app/contexts/projects/application/commands/create_project.py:57",
+   "domain": "Resilience",
+   "problem": "ProjectCreated is published (and 'project.created' logged) inside the UoW before Database.session commits (session.py:39); if the commit fails the client gets 5xx but the event has already been dispatched. Same pattern pre-exists in tasks create_task.py:43.",
+   "fix": "Publish events after the UoW commits (e.g. collect events and publish after `uow.begin()` exits, or an outbox). Apply to tasks too. See also: tests/integration/test_projects_api.py (no commit-time failure test)."
+  },
+  {
+   "severity": "Medium",
+   "location": "migrations/versions/20261130000000_projects.sql:7",
+   "domain": "Testing",
+   "problem": "Migration SQL, CHECK constraint, gen_random_uuid() default and the projects RLS policy are never executed by tests: the test schema comes from metadata.create_all on SQLite (tests/support/containers.py:26).",
+   "fix": "Apply the Atlas migrations in a Postgres test/CI job (`task atlas:migrate`) and add projects to the RLS isolation test (insert under SET LOCAL app.tenant_id; other tenant cannot read it)."
+  },
+  {
+   "severity": "High",
+   "location": "src/todo_app/contexts/projects/domain/entities/project.py:47",
+   "domain": "Architecture",
+   "problem": "Project.create takes 5 parameters (tenant_id, name, description, created_by, project_id); STD-001 CQ-01 limit is 4 (5 = P2). project_id is not used by any caller (mirrors Task.create). Elevated from Medium: strict mode - a violation of STD-001 (severity High) is reported at least at the standard's severity.",
+   "fix": "Drop the unused project_id parameter (callers never pass it) to meet the limit."
+  },
+  {
+   "severity": "Low",
+   "location": "src/todo_app/presentation/api/v1/projects/serializers.py:14",
+   "domain": "Architecture",
+   "problem": "max_length is checked on the untrimmed name while the domain trims first, so a 200-character name with surrounding spaces gets 422 although the domain would accept it.",
+   "fix": "Strip whitespace in the request model (e.g. StringConstraints(strip_whitespace=True)) or leave max length to the domain."
+  },
+  {
+   "severity": "Low",
+   "location": "src/todo_app/contexts/projects/infrastructure/db/models/project_model.py:10",
+   "domain": "Architecture",
+   "problem": "ORM model does not declare the SQL CHECK (btrim(name) <> '') so metadata.create_all schemas (tests) differ from the migration.",
+   "fix": "Add __table_args__ = (CheckConstraint(\"trim(name) <> ''\"),) or accept and document the drift."
+  },
+  {
+   "severity": "Low",
+   "location": "migrations/versions/20261130000000_projects.sql:12",
+   "domain": "Resilience",
+   "problem": "status column has no CHECK; an unknown value would make ProjectStatus.parse raise on read.",
+   "fix": "Add CHECK (status IN ('active')) and extend it with the enum."
+  },
+  {
+   "severity": "Low",
+   "location": "src/todo_app/presentation/api/v1/projects/serializers.py:23",
+   "domain": "Documentation",
+   "problem": "Response adds tenant_id and description beyond the ticket example ({id, name, status}); harmless superset but differs from the documented contract.",
+   "fix": "Confirm the contract with the story owner, or document the extra fields in the API docs."
+  }
+ ]
+}

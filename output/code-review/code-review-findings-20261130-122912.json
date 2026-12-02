@@ -1,0 +1,3 @@
+{"findings": [
+ {"severity": "Medium", "location": "src/todo_app/contexts/tasks/application/commands/update_task.py:1", "domain": "Documentation", "problem": "CS-09 DOC-01 asks for a structured file header on every source file; the 4 changed source files (update_task.py, task_dto.py, task.py, serializers.py) have none or a one-line module docstring. Repo-wide gap that predates TS-144. Scoped out of this defect fix by the human's decision (2026-11-30), so recorded as Medium, not P1/High.", "fix": "Track as a separate repo-wide documentation task (file headers for src/), not in this minimal defect fix."}
+]}
