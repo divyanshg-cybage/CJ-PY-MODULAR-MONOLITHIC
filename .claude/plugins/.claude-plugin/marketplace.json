@@ -1,0 +1,17 @@
+{
+  "name": "aidlc-ltsa",
+  "owner": {
+    "name": "AIDLC_LTSA"
+  },
+  "metadata": {
+    "description": "Local marketplace of the AIDLC_LTSA repository"
+  },
+  "plugins": [
+    {
+      "name": "aidlc-ltsa",
+      "source": "./aidlc-ltsa",
+      "description": "/reverse-engineering, /requirement-engineering and /feature-development commands for the AIDLC_LTSA orchestrator",
+      "version": "0.9.0"
+    }
+  ]
+}

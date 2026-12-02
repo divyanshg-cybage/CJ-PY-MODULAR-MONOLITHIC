@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Review Report</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<style>.text-bg-orange{background:#fd7e14;color:#fff} td code{white-space:pre-wrap}</style>
+</head>
+<body>
+<div class="container py-4">
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+<span class="badge fs-5 bg-success">APPROVE</span>
+<span class="badge bg-danger">Critical: 0</span> <span class="badge text-bg-orange">High: 0</span> <span class="badge text-bg-warning">Medium: 2</span> <span class="badge bg-secondary">Low: 2</span>
+</div>
+
+<h1 class="mt-4">Code Review Report</h1>
+<p><strong>Story:</strong> TS-60 - Backend Development: Create a project (re-review, round 2) <strong>Branch:</strong> feature/ts-60-ts-60  |  <strong>Base:</strong> origin/master @ d009ddf <strong>Reviewed at:</strong> 2026-11-30 11:55 +0530</p>
+<h2 class="mt-4">Summary</h2>
+<p>This is the round-2 re-review after rework commit <code>0476f38</code>. The round-1 blocking finding (F-03, High: <code>Project.create</code> had 5 parameters) is resolved, as are F-04, F-05 and F-06. Two Medium findings stay open and are tracked as follow-ups outside this change: F-01 (event published before commit, a pattern shared with the tasks context) and F-02 (no Postgres migration or RLS test). The rework adds no new Critical or High issues. There are 0 Critical and 0 High findings, so the verdict is APPROVE.</p>
+<p><strong>Earlier findings (round 1):</strong></p>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>ID</th><th>Severity</th><th>Status</th></tr></thead><tbody><tr><td>F-03</td><td><span class="badge text-bg-orange">High</span></td><td>Resolved: <code>project.py:47</code> now takes 4 parameters</td></tr><tr><td>F-04</td><td><span class="badge bg-secondary">Low</span></td><td>Resolved: <code>StringConstraints(strip_whitespace=True, ...)</code> in <code>serializers.py</code></td></tr><tr><td>F-05</td><td><span class="badge bg-secondary">Low</span></td><td>Resolved: <code>ck_projects_name_not_blank</code> in both the ORM model and the migration</td></tr><tr><td>F-06</td><td><span class="badge bg-secondary">Low</span></td><td>Resolved: <code>ck_projects_status</code> in both the ORM model and the migration</td></tr><tr><td>F-01</td><td><span class="badge text-bg-warning">Medium</span></td><td>Not resolved: a cross-context follow-up ticket is proposed</td></tr><tr><td>F-02</td><td><span class="badge text-bg-warning">Medium</span></td><td>Not resolved: needs a Postgres CI job (infrastructure)</td></tr><tr><td>F-07</td><td><span class="badge bg-secondary">Low</span></td><td>Not resolved: needs a product decision</td></tr></tbody></table></div>
+<h2 class="mt-4">Diff Statistics</h2>
+<ul><li>Files changed: 49 (cumulative vs master); the rework commit changed 9 files</li><li>Insertions: 1182 | Deletions: 4</li><li>Review scope: the full branch, focusing on the <code>be3564c..0476f38</code> rework (constraints, request model, factory signature, 4 tests)</li></ul>
+<h2 class="mt-4">Critical Issues</h2>
+<p>None.</p>
+<h2 class="mt-4">Security Issues</h2>
+<p>None.</p>
+<h3 class="mt-4">Security Checklist</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Check</th><th>Status</th><th>Location</th></tr></thead><tbody><tr><td>No hardcoded secrets</td><td><span class="badge bg-success">&#10003; pass</span></td><td>whole diff</td></tr><tr><td>All user inputs validated before use</td><td><span class="badge bg-success">&#10003; pass</span></td><td>src/todo_app/presentation/api/v1/projects/serializers.py:18</td></tr><tr><td>Auth enforced on new endpoints</td><td><span class="badge bg-success">&#10003; pass</span></td><td>src/todo_app/presentation/api/v1/projects/routers.py:19</td></tr><tr><td>No sensitive data in logs</td><td><span class="badge bg-success">&#10003; pass</span></td><td>src/todo_app/contexts/projects/application/commands/create_project.py:58</td></tr><tr><td>No known-vulnerable deps added</td><td><span class="badge bg-success">&#10003; pass</span></td><td>no dependency changes</td></tr></tbody></table></div>
+<h2 class="mt-4">Architecture Issues</h2>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Severity</th><th>Location</th><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td><span class="badge bg-secondary">Low</span></td><td>migrations/versions/20261130000000_projects.sql:18</td><td>Postgres <code>trim()</code> removes only spaces, while the domain and Pydantic strip all whitespace. A name made only of tabs or newlines would pass the DB CHECK if it ever bypassed the app layers.</td><td>Optional: use <code>CHECK ("name" ~ '\S')</code>. App-level validation already rejects such names.</td></tr></tbody></table></div>
+<h3 class="mt-4">Migration Safety</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>File</th><th>Reversible</th><th>Index Impact</th><th>Data Risk</th></tr></thead><tbody><tr><td>migrations/versions/20261130000000_projects.sql</td><td>Yes (new table only)</td><td>Two indexes on a new, empty table</td><td>None. The file was edited before it was ever applied, and <code>atlas.sum</code> was recomputed</td></tr></tbody></table></div>
+<h2 class="mt-4">Resilience &amp; Performance Issues</h2>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Severity</th><th>Location</th><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td><span class="badge text-bg-warning">Medium</span></td><td>src/todo_app/contexts/projects/application/commands/create_project.py:57</td><td>(F-01, carried over) <code>ProjectCreated</code> is published before the UoW commits. The same pattern exists in tasks.</td><td>Publish after commit, or use an outbox, in a cross-context follow-up.</td></tr></tbody></table></div>
+<h3 class="mt-4">External Calls Audit</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Location</th><th>Call Type</th><th>Timeout</th><th>Retry</th><th>Fallback</th></tr></thead><tbody><tr><td>src/todo_app/contexts/projects/infrastructure/db/repositories/sqlalchemy_project_repository.py:16</td><td>DB insert + flush</td><td>- (engine defaults)</td><td><span class="badge bg-danger-subtle text-danger-emphasis">missing</span></td><td>UoW rollback, 5xx</td></tr></tbody></table></div>
+<h2 class="mt-4">Documentation Gaps</h2>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Severity</th><th>Location</th><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td><span class="badge bg-secondary">Low</span></td><td>src/todo_app/presentation/api/v1/projects/serializers.py:28</td><td>(F-07, carried over) The response returns more fields than the ticket example shows.</td><td>Needs a product decision on the contract.</td></tr></tbody></table></div>
+<h3 class="mt-4">Missing Docstrings</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>File</th><th>Symbol</th><th>Type</th><th>Public</th></tr></thead><tbody><tr><td>None.</td><td>-</td><td>-</td><td>-</td></tr></tbody></table></div>
+<h2 class="mt-4">Testing &amp; Type Safety</h2>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Severity</th><th>Location</th><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td><span class="badge text-bg-warning">Medium</span></td><td>migrations/versions/20261130000000_projects.sql:7</td><td>(F-02, carried over) No test runs the migration or the RLS policy on Postgres.</td><td>Add a Postgres CI job (<code>task atlas:migrate</code>) and extend the RLS test.</td></tr></tbody></table></div>
+<h3 class="mt-4">Coverage Gaps</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Location</th><th>Code Path</th><th>Test Needed</th><th>Priority</th></tr></thead><tbody><tr><td>migrations/versions/20261130000000_projects.sql:18</td><td>CHECK constraints on Postgres</td><td>Postgres constraint and RLS test</td><td><span class="badge text-bg-warning">Medium</span></td></tr></tbody></table></div>
+<h3 class="mt-4">AC Coverage</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>AC</th><th>Criterion</th><th>Test Exists</th><th>Status</th></tr></thead><tbody><tr><td>AC-01</td><td>Admin -&gt; 201, status active</td><td><code>test_post_when_admin_returns201_with_active_project</code></td><td>✅ Covered</td></tr><tr><td>AC-02</td><td>Non-admin -&gt; 403, nothing created</td><td><code>test_post_when_not_admin_returns403_and_creates_nothing</code></td><td>✅ Covered</td></tr><tr><td>AC-03</td><td>Empty name -&gt; 422, nothing created</td><td><code>test_post_when_name_empty_or_missing_returns422_and_creates_nothing</code>, <code>test_create_project_request_when_name_empty_or_too_long_raises_validation_error</code></td><td>✅ Covered</td></tr><tr><td>Error path</td><td>DB failure -&gt; 5xx, no partial record</td><td><code>test_post_when_db_fails_during_insert_returns5xx_without_partial_record</code></td><td>✅ Covered (flush-time)</td></tr></tbody></table></div>
+<h2 class="mt-4">Positive Patterns</h2>
+<ol><li>The rework fixed the cause instead of hiding the symptom. The unused <code>project_id</code> parameter was removed (src/todo_app/contexts/projects/domain/entities/project.py:47); the limit was not argued away.</li><li>The DB constraints are named and mirrored in the ORM model (src/todo_app/contexts/projects/infrastructure/db/models/project_model.py:10), and a DB-level test proves them (tests/integration/test_project_repository.py:39).</li><li>A boundary test was added for a padded 200-character name (tests/unit/presentation/test_projects_router.py:69).</li></ol>
+<h2 class="mt-4">Verdict</h2>
+<p><strong>Decision:</strong> APPROVE</p>
+<p>Rule applied: Step 4 verdict rule, "none" branch. There are no Critical and no High findings, and Medium and Low findings never change the verdict.</p>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Severity</th><th>Count</th></tr></thead><tbody><tr><td><span class="badge bg-danger">Critical</span></td><td>0</td></tr><tr><td><span class="badge text-bg-orange">High</span></td><td>0</td></tr><tr><td><span class="badge text-bg-warning">Medium</span></td><td>2</td></tr><tr><td><span class="badge bg-secondary">Low</span></td><td>2</td></tr><tr><td><strong>Total</strong></td><td>4</td></tr></tbody></table></div>
+<p><strong>Blocking Issues:</strong> None</p>
+</div>
+</body>
+</html>

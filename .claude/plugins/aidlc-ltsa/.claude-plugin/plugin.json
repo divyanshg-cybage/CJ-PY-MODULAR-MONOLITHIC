@@ -1,0 +1,33 @@
+{
+  "name": "aidlc-ltsa",
+  "version": "0.9.0",
+  "description": "AIDLC_LTSA agent orchestration: /reverse-engineering (independent module), /requirement-engineering (prd -> spec -> solution-design -> epic -> story -> task) and /feature-development (feature / defect flows: implementation -> code review -> PR -> PR review) with HITL quality gates.",
+  "author": {
+    "name": "AIDLC_LTSA"
+  },
+  "keywords": [
+    "code-review",
+    "defect-fix",
+    "feature-development",
+    "hitl",
+    "orchestration",
+    "pr-review",
+    "prd",
+    "requirements",
+    "reverse-engineering"
+  ],
+  "userConfig": {
+    "framework_source": {
+      "type": "string",
+      "title": "Framework location",
+      "description": "Where reverse-engineering/, requirement-engineering/ and global-configuration/ live: a local or shared folder, or a git repository URL (GitHub, GitLab, Azure DevOps). No credentials in the URL - git authenticates. Empty: use /aidlc-framework set, AIDLC_LTSA_FRAMEWORK, or the repository you are working in.",
+      "default": ""
+    },
+    "framework_ref": {
+      "type": "string",
+      "title": "Branch or tag",
+      "description": "Branch or tag to clone when the location is a git URL. Empty: the repository's default branch.",
+      "default": ""
+    }
+  }
+}

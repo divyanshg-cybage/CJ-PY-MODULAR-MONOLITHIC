@@ -1,0 +1,30 @@
+# >>> project-context:auto (written by scripts/project_context.py; do not edit by hand)
+project_auto:
+  schema: 1
+  root: "E:\\vsc\\test-repos\\CJ-PY-MODULAR-MONOLITHIC-fork"
+  generated_at: "2026-11-30T12:44:09"
+  fingerprint: "c4b87a79f54c0f2d"
+  files_scanned: 392
+  scan_truncated: false
+  scm:
+    origin: "https://github.com/divyanshg-cybage/CJ-PY-MODULAR-MONOLITHIC.git"
+    provider: "github"
+    default_branch: "master"
+  languages: ["Python", "Terraform", "SQL", "Go"]
+  frameworks: ["FastAPI"]
+  data_stores: ["SQLAlchemy", "Redis"]
+  auth_libraries: []
+  security_middleware: []
+  validation_libraries: ["Pydantic"]
+  test_frameworks: ["pytest"]
+  linters: ["Ruff"]
+  commands:
+    build: ["go build ./..."]
+    test: ["go test ./...", "python -m pytest"]
+  ci: ["GitHub Actions"]
+  infrastructure: ["Docker", "Kubernetes", "Terraform"]
+  manifests: [".github/workflows/ci.yml", "Dockerfile", "docker-compose.yml", "infra/terraform/environments/dev/backend.tf", "infra/terraform/environments/dev/main.tf", "infra/terraform/environments/dev/outputs.tf", "infra/terraform/environments/dev/variables.tf", "infra/terraform/environments/prod/backend.tf", "infra/terraform/environments/prod/main.tf", "infra/terraform/environments/prod/outputs.tf", "infra/terraform/environments/prod/variables.tf", "infra/terraform/local/main.tf", "infra/terraform/local/outputs.tf", "infra/terraform/local/variables.tf", "infra/terraform/local/versions.tf", "infra/terraform/modules/aurora/main.tf", "infra/terraform/modules/aurora/outputs.tf", "infra/terraform/modules/aurora/variables.tf", "infra/terraform/modules/bedrock/main.tf", "infra/terraform/modules/bedrock/outputs.tf", "infra/terraform/modules/bedrock/variables.tf", "infra/terraform/modules/bedrock/versions.tf", "infra/terraform/modules/cdn/main.tf", "infra/terraform/modules/cdn/outputs.tf", "infra/terraform/modules/cdn/variables.tf", "infra/terraform/modules/cognito/groups.tf", "infra/terraform/modules/cognito/main.tf", "infra/terraform/modules/cognito/outputs.tf", "infra/terraform/modules/cognito/pre_token_lambda/main.tf", "infra/terraform/modules/cognito/pre_token_lambda/outputs.tf", "infra/terraform/modules/cognito/pre_token_lambda/variables.tf", "infra/terraform/modules/cognito/variables.tf", "infra/terraform/modules/ecr/main.tf", "infra/terraform/modules/ecr/outputs.tf", "infra/terraform/modules/ecr/variables.tf", "infra/terraform/modules/eks/main.tf", "infra/terraform/modules/eks/outputs.tf", "infra/terraform/modules/eks/providers.tf", "infra/terraform/modules/eks/variables.tf", "infra/terraform/modules/eventbridge/main.tf"]
+  top_level_dirs: ["src", "infra", "tests", "docs", "observability", "migrations", "docker"]
+  test_dirs: ["infra/tests/terratest", "infra/tests/trivy", "tests", "tests/architecture", "tests/integration", "tests/support", "tests/unit", "tests/unit/ai", "tests/unit/presentation", "tests/unit/shared", "tests/unit/tasks", "tests/unit/users"]
+  excluded_dirs: [".git", ".gradle", ".idea", ".mvn", ".next", ".nuxt", ".omc", ".pytest_cache", ".terraform", ".tokensave", ".tox", ".venv", ".vscode", "__pycache__", "bin", "build", "coverage", "dist", "env", "node_modules", "obj", "out", "output", "packages", "skill-reviews", "target", "vendor", "venv"]
+# <<< project-context:auto

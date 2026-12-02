@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python*publish_confluence.py*)"
+    ]
+  },
+  "enabledPlugins": {
+    "aidlc-ltsa@aidlc-ltsa": true
+  },
+  "extraKnownMarketplaces": {
+    "aidlc-ltsa": {
+      "source": {
+        "source": "directory",
+        "path": "./.claude/plugins"
+      }
+    }
+  }
+}

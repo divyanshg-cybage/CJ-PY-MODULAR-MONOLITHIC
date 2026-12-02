@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code Review Report</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<style>.text-bg-orange{background:#fd7e14;color:#fff} td code{white-space:pre-wrap}</style>
+</head>
+<body>
+<div class="container py-4">
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+<span class="badge fs-5 bg-success">APPROVE</span>
+<span class="badge bg-danger">Critical: 0</span> <span class="badge text-bg-orange">High: 0</span> <span class="badge text-bg-warning">Medium: 1</span> <span class="badge bg-secondary">Low: 0</span>
+</div>
+
+<h1 class="mt-4">Code Review Report</h1>
+<p><strong>Story:</strong> TS-144 — PATCH /api/v1/tasks/{task_id} cannot clear a task's due date (Bug, 4 ACs) — re-review round 3 <strong>Branch:</strong> bugfix/ts-144-ts-144  |  <strong>Base:</strong> origin/master @ d009ddf (round-3 delta db85998..f1e42b8) <strong>Reviewed at:</strong> 2026-11-30 12:29 +0530</p>
+<h2 class="mt-4">Summary</h2>
+<p>Both round-2 findings (N-1 High, N-2 Low) are resolved by <code>f1e42b8</code>. A full-branch sweep found that all three modified public methods now meet CS-09 DOC-02, and AC1–AC4 are met at every level. One Medium remains: CS-09 DOC-01 file headers, a repo-wide gap that predates TS-144. The human scoped it out of this defect fix. 0 Critical, 0 High, so the verdict is <strong>APPROVE</strong>.</p>
+<h2 class="mt-4">Diff Statistics</h2>
+<ul><li>Files changed (round-3 delta, src + tests): 2</li><li>Insertions: 16 | Deletions: 0 (docstrings only)</li><li>Review scope: docstring on <code>UpdateTaskCommand.execute</code>; one line in <code>UpdateTaskRequest.to_input</code>; full branch re-checked</li></ul>
+<h2 class="mt-4">Critical Issues</h2>
+<p>None.</p>
+<h2 class="mt-4">Security Issues</h2>
+<p>None.</p>
+<h3 class="mt-4">Security Checklist</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Check</th><th>Status</th><th>Location</th></tr></thead><tbody><tr><td>No hardcoded secrets</td><td><span class="badge bg-success">&#10003; pass</span></td><td>-</td></tr><tr><td>All user inputs validated before use</td><td><span class="badge bg-success">&#10003; pass</span></td><td>serializers.py (Pydantic), task.py (set + clear rejected)</td></tr><tr><td>Auth enforced on new endpoints</td><td><span class="badge bg-success">&#10003; pass</span></td><td>no new endpoint</td></tr><tr><td>No sensitive data in logs</td><td><span class="badge bg-success">&#10003; pass</span></td><td>only the existing <code>task_id</code> log</td></tr><tr><td>No known-vulnerable deps added</td><td><span class="badge bg-success">&#10003; pass</span></td><td>no dependency change</td></tr></tbody></table></div>
+<h2 class="mt-4">Architecture Issues</h2>
+<p>None.</p>
+<h2 class="mt-4">Resilience &amp; Performance Issues</h2>
+<p>None.</p>
+<h3 class="mt-4">External Calls Audit</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Location</th><th>Call Type</th><th>Timeout</th><th>Retry</th><th>Fallback</th></tr></thead><tbody><tr><td><span class="badge bg-danger-subtle text-danger-emphasis">missing</span></td><td>None added</td><td><span class="badge bg-danger-subtle text-danger-emphasis">missing</span></td><td><span class="badge bg-danger-subtle text-danger-emphasis">missing</span></td><td><span class="badge bg-danger-subtle text-danger-emphasis">missing</span></td></tr></tbody></table></div>
+<h2 class="mt-4">Documentation Gaps</h2>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Severity</th><th>Location</th><th>Problem</th><th>Fix</th></tr></thead><tbody><tr><td><span class="badge text-bg-warning">Medium</span></td><td>src/todo_app/contexts/tasks/application/commands/update_task.py:1</td><td>CS-09 DOC-01: none of the 4 changed source files has a structured file header (a repo-wide gap that predates TS-144). Scoped out of this defect fix by the human's decision</td><td>Track as a separate repo-wide documentation task</td></tr></tbody></table></div>
+<h3 class="mt-4">Missing Docstrings</h3>
+<p>None.</p>
+<h2 class="mt-4">Testing &amp; Type Safety</h2>
+<p>None.</p>
+<h3 class="mt-4">Coverage Gaps</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Location</th><th>Code Path</th><th>Test Needed</th><th>Priority</th></tr></thead><tbody><tr><td>TaskMapper.apply → DB</td><td>cleared date stored as NULL</td><td>optional integration test</td><td><span class="badge bg-secondary">Low</span></td></tr><tr><td>serializers.py / task.py</td><td>clear the due date and rename in one request</td><td>optional combined test</td><td><span class="badge bg-secondary">Low</span></td></tr></tbody></table></div>
+<h3 class="mt-4">AC Coverage</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>AC</th><th>Criterion</th><th>Test Exists</th><th>Status</th></tr></thead><tbody><tr><td>AC1</td><td>explicit null clears</td><td>entity, use case, serializer, router</td><td>Met</td></tr><tr><td>AC2</td><td>omitted key keeps the date</td><td>entity, use case, serializer, router</td><td>Met</td></tr><tr><td>AC3</td><td>valid date updates</td><td>entity, use case, serializer, router</td><td>Met</td></tr><tr><td>AC4</td><td>tests at all levels</td><td>all three cases at every level</td><td>Met</td></tr></tbody></table></div>
+<h3 class="mt-4">Earlier findings re-check</h3>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>ID</th><th>Status</th><th>Evidence</th></tr></thead><tbody><tr><td>F-01..F-04 (round 1)</td><td>Resolved</td><td>confirmed in round 2</td></tr><tr><td>N-1 (High)</td><td>Resolved</td><td>update_task.py:21-35 docstring (summary, Args, Returns, Raises) meets CS-09 lines 29-41</td></tr><tr><td>N-2 (Low)</td><td>Resolved</td><td>serializers.py:38</td></tr></tbody></table></div>
+<h2 class="mt-4">Positive Patterns</h2>
+<ol><li>The documentation is consistent from end to end: serializers.py:34 (omitted vs null), update_task.py:21 (partial update and clear flag), task.py:88 (rule and errors). TS-144 can be followed from HTTP to domain.</li><li>tests/unit/presentation/test_routers.py:145 builds handler payloads with <code>model_validate_json</code>, so key presence is tested the way a real request sets it.</li></ol>
+<h2 class="mt-4">Verdict</h2>
+<p><strong>Decision:</strong> APPROVE</p>
+<p>Rule applied: Step 4 verdict rule. No Critical and no High findings (the "none" branch), so APPROVE. The Medium finding does not change the verdict.</p>
+<div class="table-responsive"><table class="table table-sm table-bordered align-middle"><thead class="table-light"><tr><th>Severity</th><th>Count</th></tr></thead><tbody><tr><td><span class="badge bg-danger">Critical</span></td><td>0</td></tr><tr><td><span class="badge text-bg-orange">High</span></td><td>0</td></tr><tr><td><span class="badge text-bg-warning">Medium</span></td><td>1</td></tr><tr><td><span class="badge bg-secondary">Low</span></td><td>0</td></tr><tr><td><strong>Total</strong></td><td>1</td></tr></tbody></table></div>
+<p><strong>Blocking Issues:</strong> None</p>
+</div>
+</body>
+</html>

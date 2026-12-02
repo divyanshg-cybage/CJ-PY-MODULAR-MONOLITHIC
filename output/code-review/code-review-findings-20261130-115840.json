@@ -1,0 +1,32 @@
+{
+ "findings": [
+  {
+   "severity": "High",
+   "location": "tests/unit/presentation/test_routers.py:131",
+   "domain": "Testing",
+   "problem": "AC4 asks for a handler-level test of all three cases. Only the explicit-null case has one; omitted key and valid date are tested at serializer level only (test_serializers.py:50, :55).",
+   "fix": "Add router tests for {\"title\": \"x\"} (assert clear_due_date is False, due_date is None) and {\"due_date\": \"2027-01-01\"} (assert the date is sent and clear_due_date is False). Elevated from Medium: AC4 explicitly requires handler-level tests for all three cases (unmet part of an AC; when unsure pick the higher). Ref STD-005 (CS-06 Testing)."
+  },
+  {
+   "severity": "High",
+   "location": "src/todo_app/contexts/tasks/domain/entities/task.py:80",
+   "domain": "Documentation",
+   "problem": "The public update_details gained clear_due_date and a new DomainValidationError, but has no docstring explaining None = unchanged, the clear flag, and the error. Violates CS-09 (STD-008, P1): every public method MUST have a docstring with parameters and raised errors; strict mode makes this High. UpdateTaskRequest.to_input (serializers.py:33) is also changed without a docstring.",
+   "fix": "Add docstrings to Task.update_details (params incl. None = unchanged, clear_due_date, raises DomainValidationError) and UpdateTaskRequest.to_input (omitted vs explicit null). Elevated from Low by the strict standard rule."
+  },
+  {
+   "severity": "Low",
+   "location": "tests/unit/presentation/test_routers.py:141",
+   "domain": "Testing",
+   "problem": "assert resp.due_date is None always passes, because the fake command was built to return due_date=None (line 135).",
+   "fix": "Drop the assertion, or label it as a response-mapping check; the clear_due_date assertion is the real check."
+  },
+  {
+   "severity": "Low",
+   "location": "tests/unit/tasks/test_use_cases.py:96",
+   "domain": "Testing",
+   "problem": "AC2 (omitted due_date keeps the existing date) is not tested at use-case level; only the entity covers it (test_task_entity.py:69).",
+   "fix": "Add UpdateTaskInput(title=\"x\") on a task with a due date and assert the stored date is unchanged."
+  }
+ ]
+}
